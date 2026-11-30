@@ -1,6 +1,10 @@
 import { useTranslation } from "react-i18next";
 import editorStyles from "./editor.module.css"; // 아래 작성된 CSS 모듈 연결
 import { RefObject, useEffect } from "react";
+import Icon from "../Icon/Icon";
+import HighlightIcon from "@/public/Icon/Icon-Highlight.svg";
+import EraseIcon from "@/public/Icon/Icon-Erase.svg";
+import ClipIcon from "@/public/Icon/Icon-Clip.svg";
 
 interface EditorToolbarProps {
   toolbarRef: RefObject<HTMLDivElement|null>;
@@ -83,14 +87,18 @@ export default function EditorToolbar({ toolbarRef, keyName }: EditorToolbarProp
           {/* 글자색 컬러피커 (Quill 내장 드롭다운) */}
           <select className="ql-color" title={t('tooltipColor')} defaultValue=""></select>
           {/* 배경색 컬러피커 (붓/형광펜) */}
-          <select className="ql-background" title={t('tooltipBgColor')} defaultValue=""></select>
+          <button className="ql-myHighlight" title={t('tooltipBgColor')} defaultValue="">
+            <Icon url={HighlightIcon} style={{backgroundColor: 'var(--color-secondary)', margin: 'auto'}} />
+          </button>
         </div>
 
         <div className={editorStyles.divider} />
 
-        {/* 그룹 5: 서식 지우개 */}
+        {/* 그룹 5: 서식 지우개 TODO : 기본 아이콘 바꾸는법?*/}
         <div className={editorStyles.toolGroup}>
-          <button type="button" className="ql-clean" title={t('tooltipClean')}>🧼</button>
+          <button type="button" className="ql-myClean" title={t('tooltipClean')}>
+            <Icon url={EraseIcon} style={{backgroundColor: 'var(--color-secondary)', margin: 'auto'}}/>
+          </button>
         </div>
 
         <div className={editorStyles.divider} />
@@ -107,7 +115,9 @@ export default function EditorToolbar({ toolbarRef, keyName }: EditorToolbarProp
         {/* 그룹 7: 미디어 및 확장 플러그인 (파일첨부, 녹음, 수식) */}
         <div className={editorStyles.toolGroup}>
           {/* 📎 파일 첨부 버튼 (기존 이미지 기능 하이재킹 가능) */}
-          <button type="button" className="ql-image" title={t('tooltipFile')}>📎</button>
+          <button type="button" className="ql-file" title={t('tooltipFile')}>
+            <Icon url={ClipIcon} style={{backgroundColor: 'var(--color-secondary)', margin: 'auto'}}/>
+          </button>
           
           {/* 🎙️ 커스텀 녹음 버튼 (나중에 수동 구현할 이벤트 타깃 클래스 부착) */}
           <button type="button" className="ql-voice-record" title={t('tooltipVoice')}>🎙️</button>

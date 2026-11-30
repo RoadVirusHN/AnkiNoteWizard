@@ -91,13 +91,13 @@
 .ankiToolbar button:hover,
 .ankiIconBtn:hover {
   background-color: var(--color-light) !important;
-  border-color: var(--color-light) !important;
+  border-color: var(--color-prim) !important;
   color: var(--color-primary) !important;
 }
 
 /* 버튼이 활성화된 상태 (예: 글자가 굵게 처리된 구역에 커서가 있을 때) */
 .ankiToolbar :global(.ql-active) {
-  background-color: var(--color-light) !important;
+  background-color: var(--color-hyperlink) !important;
   border-color: var(--color-light) !important;
   color: var(--color-hyperlink) !important; /* 활성화 시 부드러운 하이라이트 블루 */
 }
