@@ -81,7 +81,6 @@ export default function EditorToolbar({ toolbarRef, keyName }: EditorToolbarProp
         </div>
 
         <div className={editorStyles.divider} />
-
         {/* 그룹 4: 색상 및 형광펜, 스크롤 안넘어가게 중앙정도로 커스텀하기 */}
         <div className={editorStyles.toolGroup}>
           {/* 글자색 컬러피커 (Quill 내장 드롭다운) */}
@@ -96,9 +95,7 @@ export default function EditorToolbar({ toolbarRef, keyName }: EditorToolbarProp
 
         {/* 그룹 5: 서식 지우개 TODO : 기본 아이콘 바꾸는법?*/}
         <div className={editorStyles.toolGroup}>
-          <button type="button" className="ql-myClean" title={t('tooltipClean')}>
-            <Icon url={EraseIcon} style={{backgroundColor: 'var(--color-secondary)', margin: 'auto'}}/>
-          </button>
+          <button type="button" className="ql-clean" title={t('tooltipClean')}></button>
         </div>
 
         <div className={editorStyles.divider} />
