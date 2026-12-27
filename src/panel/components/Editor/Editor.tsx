@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
+import EditorToolbar from "./EditorToolbar";
 import editorStyles from "./editor.module.css"; // 아래 작성된 CSS 모듈 연결
 
 interface EditorProps {
   toolbarId: string;
   editorId: string;
 }
-// TODO : editor의 readonly와 아닐때가 구별 가능해야함.
 export default function Editor({ toolbarId, editorId }: EditorProps) {
   const { t } = useTranslation('components', { keyPrefix: 'fieldScanInput' });
 

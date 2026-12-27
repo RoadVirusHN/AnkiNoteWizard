@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import fieldInputListStyles from "./fieldInputList.module.css";
 import EditorToolbar from "../../Editor/EditorToolbar";
-import { createRef, forwardRef, RefObject, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import { createRef, forwardRef, RefObject, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { FieldData } from "@/types/scanRule.types";
 import FieldInput from "../FieldInput/FieldInput";
 import SharedToolbarEditor, { SharedToolbarEditorRefAttributes } from "../SharedToolbarEditor/SharedToolbarEditor";
@@ -29,6 +29,7 @@ const FieldInputList = forwardRef<FieldInputListHandle,Props>(({fields, onDirty,
     () => fields.map(() => createRef<HTMLDivElement>()),
     [fields.length]
   );
+
   const fieldInputRefs = useMemo(() => fields.map(() => createRef<SharedToolbarEditorRefAttributes>()), [fields.length]);
   useImperativeHandle(ref, () => ({
     getFields: () => fieldInputRefs.map((fieldInputRef,i) => ({key:fields[i].key,content:fieldInputRef.current?.getContent()||''})),
@@ -62,7 +63,7 @@ const FieldInputList = forwardRef<FieldInputListHandle,Props>(({fields, onDirty,
       <div className={fieldInputListStyles.toolbarContainer}>
         {
           isEditing&&fields.map((field, index)=>{
-            return <EditorToolbar key={index} keyName={field.key} toolbarRef={toolbarRefs[index]}/>
+            return <EditorToolbar key={index} keyName={field.key} toolbarRef={toolbarRefs[index]} quill={fieldInputRefs[index].current?.editorQuill}/>
           })
         }
       </div>

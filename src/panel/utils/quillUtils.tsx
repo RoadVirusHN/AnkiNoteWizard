@@ -192,7 +192,17 @@ export const getEditorQuill = (editorElement: HTMLElement, toolbarElement: HTMLE
     theme: 'snow',
     readOnly: readOnly,
     modules: {
-      toolbar: toolbarElement,
+      toolbar: {
+        container: toolbarElement,
+        // handlers: {
+        //   myHighlight: function() {
+
+        //   },
+        //   myColor: function() {
+
+        //   }
+        // }
+      },
       uploader: {
         mimetypes: [...imageExtensions.map((ext) => `image/${ext}`), ...audioExtensions.map((ext) => `audio/${ext}`), ...videoExtensions.map((ext) => `video/${ext}`)],
         handler: async function (range: { index: number }, files: File[]) {

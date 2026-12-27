@@ -1,25 +1,53 @@
 import { useTranslation } from "react-i18next";
 import editorStyles from "./editor.module.css"; // 아래 작성된 CSS 모듈 연결
-import { RefObject, useEffect } from "react";
+import { forwardRef, RefObject, useEffect, useImperativeHandle, useRef } from "react";
 import Icon from "../Icon/Icon";
 import HighlightIcon from "@/public/Icon/Icon-Highlight.svg";
 import EraseIcon from "@/public/Icon/Icon-Erase.svg";
 import ClipIcon from "@/public/Icon/Icon-Clip.svg";
+import Quill from "quill";
+import useConfigure from "@/panel/stores/useConfigure";
+
+export interface EditorToolbarHandle {
+  changeColor(color: string): void;
+  changeHighlightColor(color: string): void;
+
+}
 
 interface EditorToolbarProps {
   toolbarRef: RefObject<HTMLDivElement|null>;
   keyName: string;
+  quill: Quill|null|undefined;
 }
 
 // INFO : react strict 모드에서는 quill js의 한계로 dropdown류가 버튼을 2개씩 생성해서 먹통, 테스트 필요시 root.tsx에서
 // <React.StrictMode> 제거하고 테스트
-export default function EditorToolbar({ toolbarRef, keyName }: EditorToolbarProps) {
+const EditorToolbar = forwardRef<EditorToolbarHandle,EditorToolbarProps>(({ toolbarRef, keyName, quill }: EditorToolbarProps, ref) => {
   const { t } = useTranslation('components', { keyPrefix: 'editorToolbar' });
+  const {themeOption} = useConfigure(); 
   // WARN : position : sticky는 오직 scroll 부모와 이 요소 사이의 모든 조상 태그의 overflow가 모두 visible일 때만 작동함.
   // 부모 title 툴팁 유출 억까 방지
   const handleToolbarMouseOver = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
+  const colorRef = useRef<HTMLInputElement>(null);
+  const highlightRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => ({
+    changeColor: (color: string) => {
+      const colorSelect = colorRef.current || document.querySelector<HTMLInputElement>('input[data-for="color"]');
+      if (colorSelect) {
+        colorSelect.value = color;
+        colorSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    },
+    changeHighlightColor: (color: string) => {
+      const highlightSelect = highlightRef.current || document.querySelector<HTMLInputElement>('input[data-for="highlight"]');
+      if (highlightSelect) {
+        highlightSelect.value = color;
+        highlightSelect.dispatchEvent(new Event('click', { bubbles: true }));
+      }
+    }
+  }));
   useEffect(()=>{
     const toolbar = document.querySelector('.ql-toolbar'); // 또는 툴바 ref
 
@@ -53,7 +81,7 @@ export default function EditorToolbar({ toolbarRef, keyName }: EditorToolbarProp
         ref={toolbarRef} 
         className={`${editorStyles.ankiToolbar}`}
         onMouseOver={handleToolbarMouseOver}
-        onClick={(e)=>{e.stopPropagation();e.preventDefault();}}
+        onClick={(e)=>{e.stopPropagation();}}
       >
         {/* 그룹 1: Anki 제어 버튼 (Fields, Cards, 설정) */}
         {/* <div className={editorStyles.toolGroup}>
@@ -84,13 +112,39 @@ export default function EditorToolbar({ toolbarRef, keyName }: EditorToolbarProp
         {/* 그룹 4: 색상 및 형광펜, 스크롤 안넘어가게 중앙정도로 커스텀하기 */}
         <div className={editorStyles.toolGroup}>
           {/* 글자색 컬러피커 (Quill 내장 드롭다운) */}
-          <select className="ql-color" title={t('tooltipColor')} defaultValue=""></select>
-          {/* 배경색 컬러피커 (붓/형광펜) */}
-          <button className="ql-myHighlight" title={t('tooltipBgColor')} defaultValue="">
-            <Icon url={HighlightIcon} style={{backgroundColor: 'var(--color-secondary)', margin: 'auto'}} />
-          </button>
+          <div className={editorStyles.btnGroup}>
+            <button id="colorSelect" className="ql-myColor" title={t('tooltipColor')} defaultValue=""
+                onClick={(e)=>{
+                e.preventDefault();
+                colorRef.current?.click();
+            }}>A</button>
+            <input ref={colorRef} type="color" data-for="color" className={editorStyles[`ql-colorpicker`]} defaultValue="" 
+            style={{colorScheme: themeOption.theme === 'dark' ? 'dark' : 'light'}}
+            onChange={(e)=>{
+              const color = e.currentTarget.value;
+              quill?.format('color', color, 'user');
+              console.log("color changed to", color);
+            }}/>
+          </div>
+          <div className={editorStyles.btnGroup}>
+            {/* 배경색 컬러피커 (붓/형광펜) */}
+            <button id="highlight" className="ql-myHighlight" title={t('tooltipBgColor')} defaultValue=""
+              onClick={(e)=>{
+                e.preventDefault();
+                highlightRef.current?.click();
+              }}>
+              <Icon url={HighlightIcon} style={{backgroundColor: 'var(--color-secondary)', margin: 'auto'}} />
+            </button>
+            <input ref={highlightRef} type="color" data-for="highlight" className={editorStyles[`ql-colorpicker`]} 
+              style={{colorScheme: themeOption.theme === 'dark' ? 'dark' : 'light'}}
+              onChange={(e)=>{
+                const color = e.currentTarget.value;
+                console.log(quill);
+                quill?.format('background', color, 'user')
+              }}/>
+          </div>
+          
         </div>
-
         <div className={editorStyles.divider} />
 
         {/* 그룹 5: 서식 지우개 TODO : 기본 아이콘 바꾸는법?*/}
@@ -124,4 +178,5 @@ export default function EditorToolbar({ toolbarRef, keyName }: EditorToolbarProp
         </div>
       </div>
   );
-}
+});
+export default EditorToolbar;

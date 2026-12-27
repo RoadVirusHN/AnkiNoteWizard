@@ -132,3 +132,15 @@
   color: var(--color-primary) !important;
   background-color: var(--color-light) !important;
 }
+.btnGroup {
+  position: relative;
+}
+.ql-colorpicker {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
